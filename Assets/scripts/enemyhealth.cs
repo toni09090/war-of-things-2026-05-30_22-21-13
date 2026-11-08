@@ -1,0 +1,45 @@
+using UnityEngine;
+
+public class enemyhealth : MonoBehaviour
+{
+    public int maxHealth = 30;  // 최대 체력
+    private int currentHealth;  // 현재 체력
+
+    void Start()
+    {
+        currentHealth = maxHealth;  // 시작 시 최대 체력으로 설정
+        Debug.Log("적 체력: " + currentHealth + "/" + maxHealth);
+    }
+
+    // 데미지를 받는 함수
+    public void TakeDamage(int damage)
+    {
+        currentHealth -= damage;
+        Debug.Log("적이 " + damage + " 데미지를 입었습니다! 남은 체력: " + currentHealth);
+
+        if (currentHealth <= 0)
+        {
+            currentHealth = 0;
+            Die();
+        }
+    }
+
+    // 적이 죽는 함수
+    void Die()
+    {
+        Debug.Log("적이 죽었습니다!");
+        Destroy(gameObject);  // 적 제거
+    }
+
+    // 현재 체력 반환
+    public int GetHealth()
+    {
+        return currentHealth;
+    }
+
+    // 체력 퍼센트 반환 (체력바용)
+    public float GetHealthPercent()
+    {
+        return (float)currentHealth / maxHealth;
+    }
+}
