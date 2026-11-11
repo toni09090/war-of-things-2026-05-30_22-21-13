@@ -6,6 +6,8 @@ public class playerhealth : MonoBehaviour
     public int maxHealth = 100;  // 최대 체력
     public int currentHealth;     // 현재 체력
     public GameManager gm;
+    public int lasthealtime = 0; // 마지막 회복 시간
+    public int healinterval = 1; // 회복 간격 (초 단위)
     void Start()
     {
         currentHealth = maxHealth;  // 시작 시 최대 체력으로 설정
@@ -15,7 +17,11 @@ public class playerhealth : MonoBehaviour
 
     void Update()
     {
-
+        if (currentHealth < maxHealth && Time.time - lasthealtime >= healinterval)
+        {
+            Heal(1); // 1초마다 1씩 회복
+            lasthealtime = (int)Time.time; // 마지막 회복 시간 갱신
+        }
     }
 
     // 데미지를 받는 함수

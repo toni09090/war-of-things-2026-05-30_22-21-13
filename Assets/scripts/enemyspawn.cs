@@ -1,31 +1,72 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class EnemySpawner : MonoBehaviour
 {
-    // 1단계에서 만든 적 프리팹을 넣을 변수
     public GameObject enemyPrefab;
-
-    // 적이 생성될 위치 (지정하지 않으면 0,0,0 위치에 생성)
     public Transform spawnPoint;
+    public int poolSize = 10; // 미리 생성할 적의 수
 
-    // 버튼을 눌렀을 때 호출할 함수
+    private Queue<GameObject> enemyPool = new Queue<GameObject>();
+
+    void Start()
+    {
+        // 적을 미리 생성해서 풀에 저장
+        for (int i = 0; i < poolSize; i++)
+        {
+            GameObject enemy = Instantiate(enemyPrefab);
+            enemy.SetActive(false);
+            enemyPool.Enqueue(enemy);
+        }
+    }
+
     void Update()
     {
         if (Keyboard.current.pKey.wasPressedThisFrame)
         {
-            if (enemyPrefab == null)
-            {
-                Debug.LogError("적 프리팹이 연결되지 않았습니다!");
-                return;
-            }
-
-            // 생성 위치 결정 (spawnPoint가 없으면 기본 위치)
-            Vector2 position = spawnPoint != null ? spawnPoint.position : Vector2.zero;
-            Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
-
-            // Instantiate는 유니티에서 오브젝트를 복제(생성)하는 함수입니다.
-            Instantiate(enemyPrefab, position, rotation);
+            SpawnEnemy();
         }
+    }
+
+    public void SpawnEnemy()
+    {
+        if (enemyPrefab == null)
+        {
+            Debug.LogError("적 프리팹이 연결되지 않았습니다!");
+            return;
+        }
+
+        GameObject enemy;
+
+        // 풀에서 적을 가져오거나 새로 생성
+        if (enemyPool.Count > 0)
+        {
+            enemy = enemyPool.Dequeue();
+            enemy.SetActive(true);
+        }
+        else
+        {
+            enemy = Instantiate(enemyPrefab);
+        }
+
+        Vector2 position = spawnPoint != null ? spawnPoint.position : Vector2.zero;
+        Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : Quaternion.identity;
+
+        enemy.transform.SetPositionAndRotation(position, rotation);
+
+        // 적의 체력 초기화
+        enemyhealth eh = enemy.GetComponent<enemyhealth>();
+        if (eh != null)
+        {
+            eh.ResetHealth();
+        }
+    }
+
+    // 적을 풀에 반환
+    public void ReturnEnemyToPool(GameObject enemy)
+    {
+        enemy.SetActive(false);
+        enemyPool.Enqueue(enemy);
     }
 }

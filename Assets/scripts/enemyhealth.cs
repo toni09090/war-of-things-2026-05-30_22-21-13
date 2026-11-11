@@ -4,6 +4,7 @@ public class enemyhealth : MonoBehaviour
 {
     public int maxHealth = 30;  // 최대 체력
     private int currentHealth;  // 현재 체력
+    private EnemySpawner spawner; // 추가
 
     void Start()
     {
@@ -28,7 +29,16 @@ public class enemyhealth : MonoBehaviour
     void Die()
     {
         Debug.Log("적이 죽었습니다!");
-        Destroy(gameObject);  // 적 제거
+
+        // Destroy 대신 비활성화
+        if (spawner != null)
+        {
+            spawner.ReturnEnemyToPool(gameObject);
+        }
+        else
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     // 현재 체력 반환
@@ -41,5 +51,11 @@ public class enemyhealth : MonoBehaviour
     public float GetHealthPercent()
     {
         return (float)currentHealth / maxHealth;
+    }
+
+    // 체력 초기화 (소환될 때 호출)
+    public void ResetHealth()
+    {
+        currentHealth = maxHealth;
     }
 }

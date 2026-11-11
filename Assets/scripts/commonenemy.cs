@@ -8,6 +8,8 @@ public class commonenemy : MonoBehaviour
     private float acceleration;
     private float maxspeed;
     private playerhealth ph;
+    public int damagecooldown = 1; // 데미지 쿨다운 시간 (초 단위)
+    private int lastdamagetime = 0; // 마지막 데미지 시간
     void Start()
     {
         rd = GetComponent<Rigidbody2D>();
@@ -19,7 +21,7 @@ public class commonenemy : MonoBehaviour
 
     void Update()
     {
-        
+
         playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
         if (transform.position.x > playerTransform.position.x)
         {
@@ -38,19 +40,26 @@ public class commonenemy : MonoBehaviour
             rd.linearVelocity = new Vector2(-maxspeed, rd.linearVelocity.y);
         }
         rd.AddForce(new Vector2(0, -10f));
+        if (Time.time - lastdamagetime >= damagecooldown && Vector2.Distance(transform.position, playerTransform.position) < 1.5f)
+        {
+            ph.TakeDamage(10);
+            lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
+        }
+       
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            Debug.Log("플레이어와 충돌!");
-            ph.TakeDamage(10);
+            Debug.Log("직접 피격!");
+            ph.TakeDamage(15);
+            lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
         }
-        
+
         else if (collision.gameObject.CompareTag("enemy"))
         {
-         
+
         }
         else if (collision.gameObject.CompareTag("cilling"))
         {
@@ -65,5 +74,6 @@ public class commonenemy : MonoBehaviour
             rd.linearVelocity = new Vector2(rd.linearVelocity.x, 40f);
         }
     }
+
 }
 
