@@ -5,6 +5,7 @@ public class ehpSliderController : MonoBehaviour
 {
     public Slider ehpSlider;
     private enemyhealth ph;  // 선언만 하기
+   
 
     void Start()
     {

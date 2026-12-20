@@ -180,3 +180,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::commonenemy
   player: {fileID: 0}
+  damagecooldown: 1

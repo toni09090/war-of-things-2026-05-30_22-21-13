@@ -4,6 +4,7 @@ public class commonenemy : MonoBehaviour
 {
     public Transform player;
     private Rigidbody2D rd;
+    public enemyhealth eh;
     private Transform playerTransform;
     private float acceleration;
     private float maxspeed;
@@ -13,6 +14,7 @@ public class commonenemy : MonoBehaviour
     void Start()
     {
         rd = GetComponent<Rigidbody2D>();
+        eh = GetComponent<enemyhealth>();
         playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
         ph = GameObject.FindGameObjectWithTag("Player").GetComponent<playerhealth>();
         acceleration = 5f;  // 0.1f → 5f로 증가
@@ -45,7 +47,14 @@ public class commonenemy : MonoBehaviour
             ph.TakeDamage(10);
             lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
         }
-       
+        if (transform.position.y < -100f)
+        {
+            if (eh != null)
+            {
+                eh.Die();
+            }
+        }
+
     }
 
     void OnCollisionEnter2D(Collision2D collision)

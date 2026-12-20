@@ -5,11 +5,18 @@ public class enemyhealth : MonoBehaviour
     public int maxHealth = 30;  // 최대 체력
     private int currentHealth;  // 현재 체력
     private EnemySpawner spawner; // 추가
+    private leftenemy leftenemy; // 추가
 
     void Start()
     {
         currentHealth = maxHealth;  // 시작 시 최대 체력으로 설정
         Debug.Log("적 체력: " + currentHealth + "/" + maxHealth);
+
+        // spawner 초기화
+        if (spawner == null)
+        {
+            spawner = Object.FindAnyObjectByType<EnemySpawner>();
+        }
     }
 
     // 데미지를 받는 함수
@@ -23,11 +30,16 @@ public class enemyhealth : MonoBehaviour
             currentHealth = 0;
             Die();
         }
+        
     }
 
     // 적이 죽는 함수
-    void Die()
+    public void Die()
     {
+        if (spawner != null)
+        {
+            spawner.bossgage += 1; // 보스 게이지 증가
+        }
         Debug.Log("적이 죽었습니다!");
 
         // Destroy 대신 비활성화

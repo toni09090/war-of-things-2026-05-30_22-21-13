@@ -49,6 +49,16 @@ public class playerattack : MonoBehaviour
                 Debug.Log("적에게 " + attackDamage + " 데미지!");
             }
         }
+        foreach (Collider2D boss in hitEnemies)
+        {
+            eh = boss.GetComponent<enemyhealth>();
+            if (boss.CompareTag("boss"))
+            {
+                // 보스에게 데미지 주기
+                eh.TakeDamage(attackDamage);
+                Debug.Log("보스에게 " + attackDamage + " 데미지!");
+            }
+        }
     }
 
     // 공격 범위 시각화 (에디터에서만 보임)
