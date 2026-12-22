@@ -584,7 +584,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e485eb10f11eb904f9fd4e1e6de23b51, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::enemyhealth
-  maxHealth: 200
+  maxHealth: 100
+  scoreText: {fileID: 0}
 --- !u!114 &-2416053930950241019
 MonoBehaviour:
   m_ObjectHideFlags: 0

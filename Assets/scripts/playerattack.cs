@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 public class playerattack : MonoBehaviour
 {
     public int attackDamage = 5;  // 공격 데미지
-    public float attackRange = 2f;  // 공격 범위
+    public float attackRange = 4f;  // 공격 범위
     public float attackCooldown = 0.5f;  // 공격 쿨타임
     private float lastAttackTime = 0f;  // 마지막 공격 시간
     private enemyhealth eh;  // 적 체력 스크립트 참조

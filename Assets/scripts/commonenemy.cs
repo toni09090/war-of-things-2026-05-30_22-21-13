@@ -6,42 +6,44 @@ public class commonenemy : MonoBehaviour
     private Rigidbody2D rd;
     public enemyhealth eh;
     private Transform playerTransform;
-    private float acceleration;
-    private float maxspeed;
     private playerhealth ph;
+    public float acceleration = 10f;
+    public float maxSpeed = 7f;
     public int damagecooldown = 1; // 데미지 쿨다운 시간 (초 단위)
     private int lastdamagetime = 0; // 마지막 데미지 시간
     void Start()
     {
         rd = GetComponent<Rigidbody2D>();
         eh = GetComponent<enemyhealth>();
-        playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
-        ph = GameObject.FindGameObjectWithTag("Player").GetComponent<playerhealth>();
-        acceleration = 5f;  // 0.1f → 5f로 증가
-        maxspeed = 7.0f;
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null || rd == null)
+        {
+            Debug.LogError("적 초기화 실패: Player 태그 오브젝트 또는 Rigidbody2D가 없습니다.");
+            enabled = false;
+            return;
+        }
+
+        playerTransform = playerObject.transform;
+        ph = playerObject.GetComponent<playerhealth>();
     }
 
-    void Update()
+    void FixedUpdate()
     {
+        if (playerTransform == null || rd == null)
+        {
+            return;
+        }
+        float horizontalDistance = playerTransform.position.x - transform.position.x;
+        float targetSpeed = Mathf.Abs(horizontalDistance) < 0.05f
+            ? 0f
+            : Mathf.Sign(horizontalDistance) * maxSpeed;
+        float newXSpeed = Mathf.MoveTowards(
+            rd.linearVelocity.x,
+            targetSpeed,
+            acceleration * Time.fixedDeltaTime);
 
-        playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
-        if (transform.position.x > playerTransform.position.x)
-        {
-            rd.AddForce(new Vector2(-acceleration, 0));
-        }
-        else if (transform.position.x < playerTransform.position.x)
-        {
-            rd.AddForce(new Vector2(acceleration, 0));
-        }
-        if (rd.linearVelocity.x > maxspeed)
-        {
-            rd.linearVelocity = new Vector2(maxspeed, rd.linearVelocity.y);
-        }
-        else if (rd.linearVelocity.x < -maxspeed)
-        {
-            rd.linearVelocity = new Vector2(-maxspeed, rd.linearVelocity.y);
-        }
-        rd.AddForce(new Vector2(0, -10f));
+        rd.linearVelocity = new Vector2(newXSpeed, rd.linearVelocity.y);
+        rd.AddForce(new Vector2(0, -20f));
         if (Time.time - lastdamagetime >= damagecooldown && Vector2.Distance(transform.position, playerTransform.position) < 1.5f)
         {
             ph.TakeDamage(10);
@@ -80,7 +82,7 @@ public class commonenemy : MonoBehaviour
         }
         else
         {
-            rd.linearVelocity = new Vector2(rd.linearVelocity.x, 40f);
+            rd.linearVelocity = new Vector2(rd.linearVelocity.x, 25f);
         }
     }
 

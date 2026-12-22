@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class enemyhealth : MonoBehaviour
@@ -6,6 +7,8 @@ public class enemyhealth : MonoBehaviour
     private int currentHealth;  // 현재 체력
     private EnemySpawner spawner; // 추가
     private leftenemy leftenemy; // 추가
+    public static int score = 0;
+    public TextMeshProUGUI scoreText;
 
     void Start()
     {
@@ -16,6 +19,24 @@ public class enemyhealth : MonoBehaviour
         if (spawner == null)
         {
             spawner = Object.FindAnyObjectByType<EnemySpawner>();
+        }
+        UpdateScoreText();
+    }
+
+    private void UpdateScoreText()
+    {
+        if (scoreText == null)
+        {
+            GameObject scoreObject = GameObject.Find("score");
+            if (scoreObject != null)
+            {
+                scoreText = scoreObject.GetComponent<TextMeshProUGUI>();
+            }
+        }
+
+        if (scoreText != null)
+        {
+            scoreText.text = "Score: " + score;
         }
     }
 
@@ -40,8 +61,16 @@ public class enemyhealth : MonoBehaviour
         {
             spawner.bossgage += 1; // 보스 게이지 증가
         }
-        Debug.Log("적이 죽었습니다!");
-
+        if (CompareTag("enemy"))
+        {
+            score += 10; // 점수 증가
+        }
+        else if (CompareTag("boss"))
+        {
+            score += 100; // 보스 점수 증가
+        }
+        Debug.Log("적이 죽었습니다! 현재 점수: " + score);
+        UpdateScoreText();
         // Destroy 대신 비활성화
         if (spawner != null)
         {
@@ -57,6 +86,11 @@ public class enemyhealth : MonoBehaviour
     public int GetHealth()
     {
         return currentHealth;
+    }
+
+    public static void ResetScore()
+    {
+        score = 0;
     }
 
     // 체력 퍼센트 반환 (체력바용)

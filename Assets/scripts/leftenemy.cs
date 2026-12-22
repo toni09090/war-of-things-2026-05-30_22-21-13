@@ -30,9 +30,13 @@ public class leftenemy : MonoBehaviour
 
     void UpdateEnemyText()
     {
-        if (es != null && enemyText != null)
+        if (es != null && enemyText != null && es.bossgage < 10)
         {
-            enemyText.text = $"left enemy = {es.bossgage} / 10";
+            enemyText.text = $"boss:{es.bossgage} / 10";
+        }
+        else if (es != null && enemyText != null && es.bossgage >= 10)
+        {
+            enemyText.text = "press 'O' to spawn boss";
         }
     }
 }

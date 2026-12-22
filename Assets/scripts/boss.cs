@@ -12,7 +12,16 @@ public class boss : MonoBehaviour
     private Transform playerTransform;
     private float acceleration;
     private float maxspeed;
+    private float defaultGravityScale;
+    private bool isOnCeiling;
+    private bool isClimbingWall;
+    private Collider2D bossCollider;
+    private Collider2D climbingWall;
+    private float wallTraverseDirection;
     public int damagecooldown = 1; // 데미지 쿨다운 시간 (초 단위)
+    public float wallClimbSpeed = 12f;
+    public float wallClimbCooldown = 0.1f;
+    private float lastWallClimbTime = float.NegativeInfinity;
     private int lastdamagetime = 0; // 마지막 데미지 시간
     void Start()
     {
@@ -32,25 +41,74 @@ public class boss : MonoBehaviour
 
         // 보스 초기화
         rd = GetComponent<Rigidbody2D>();
-        if (rd == null)
+        bossCollider = GetComponent<Collider2D>();
+        if (rd == null || bossCollider == null)
         {
             Debug.LogError("보스 오브젝트에 Rigidbody2D 컴포넌트가 없습니다!");
             gameObject.SetActive(false);
             return;
         }
 
-        playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
-        ph = GameObject.FindGameObjectWithTag("Player").GetComponent<playerhealth>();
-        acceleration = 3f;  // 0.1f → 5f로 증가
+        defaultGravityScale = rd.gravityScale;
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null)
+        {
+            Debug.LogError("Player 태그 오브젝트를 찾을 수 없습니다.");
+            enabled = false;
+            return;
+        }
+
+        playerTransform = playerObject.transform;
+        ph = playerObject.GetComponent<playerhealth>();
+        acceleration = 3f;
         maxspeed = 5.0f;
 
         Debug.Log("소환된 보스 초기화 완료!");
     }
 
-    // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
-        playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
+        if (rd == null || playerTransform == null)
+        {
+            return;
+        }
+
+        if (isOnCeiling)
+        {
+            float direction = wallTraverseDirection != 0f
+                ? wallTraverseDirection
+                : Mathf.Sign(playerTransform.position.x - transform.position.x);
+            float horizontalSpeed = Mathf.MoveTowards(
+                rd.linearVelocity.x,
+                direction * maxspeed,
+                acceleration * Time.fixedDeltaTime);
+            rd.linearVelocity = new Vector2(horizontalSpeed, 0f);
+            return;
+        }
+
+        if (isClimbingWall)
+        {
+            if (climbingWall == null)
+            {
+                isClimbingWall = false;
+                rd.gravityScale = defaultGravityScale;
+            }
+            else if (bossCollider.bounds.min.y > climbingWall.bounds.max.y + 0.02f)
+            {
+                isClimbingWall = false;
+                climbingWall = null;
+                rd.gravityScale = defaultGravityScale;
+                rd.linearVelocity = new Vector2(wallTraverseDirection * maxspeed, rd.linearVelocity.y);
+                return;
+            }
+            else
+            {
+                rd.gravityScale = 0f;
+                rd.linearVelocity = new Vector2(0f, wallClimbSpeed);
+                return;
+            }
+        }
+
         if (transform.position.x > playerTransform.position.x)
         {
             rd.AddForce(new Vector2(-acceleration, 0));
@@ -70,33 +128,62 @@ public class boss : MonoBehaviour
         rd.AddForce(new Vector2(0, -10f));
         if (transform.position.y < -10f)
         {
-            rd.linearVelocity = new Vector2(rd.linearVelocity.x, 100f); //
+            rd.linearVelocity = new Vector2(rd.linearVelocity.x, 100f);
         }
     }
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player") && ph != null)
         {
             Debug.Log("직접 피격!");
             ph.TakeDamage(25);
             lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
         }
+    }
 
-        else if (collision.gameObject.CompareTag("enemy"))
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        if (rd == null)
         {
-
+            return;
         }
-        else if (collision.gameObject.CompareTag("cilling"))
-        {
 
-        }
-        else if (collision.gameObject.CompareTag("Ground"))
+        foreach (ContactPoint2D contact in collision.contacts)
         {
+            if (collision.gameObject.CompareTag("cilling") && contact.normal.y < -0.5f)
+            {
+                isOnCeiling = true;
+                rd.gravityScale = 0f;
+                rd.linearVelocity = new Vector2(rd.linearVelocity.x, 0f);
+                return;
+            }
 
+            if (collision.gameObject.CompareTag("wall") &&
+                Mathf.Abs(contact.normal.x) > Mathf.Abs(contact.normal.y))
+            {
+                if (!isClimbingWall)
+                {
+                    wallTraverseDirection = transform.position.x < collision.collider.bounds.center.x ? 1f : -1f;
+                }
+
+                climbingWall = collision.collider;
+                isClimbingWall = true;
+                rd.gravityScale = 0f;
+                rd.linearVelocity = new Vector2(0f, wallClimbSpeed);
+                lastWallClimbTime = Time.time;
+            }
         }
-        else
+    }
+
+    void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("cilling"))
         {
-            rd.linearVelocity = new Vector2(rd.linearVelocity.x, 40f);
+            isOnCeiling = false;
+            if (rd != null && !isClimbingWall)
+            {
+                rd.gravityScale = defaultGravityScale;
+            }
         }
     }
 
@@ -110,29 +197,29 @@ public class boss : MonoBehaviour
         }
 
         Debug.Log("보스 프리팹 소환 중...");
-        GameObject bossInstance = Instantiate(bossPrefab);
+            GameObject bossInstance = Instantiate(bossPrefab);
 
-        if (bossInstance == null)
-        {
-            Debug.LogError("보스 프리팹 소환 실패!");
-            return;
-        }
+            if (bossInstance == null)
+            {
+                Debug.LogError("보스 프리팹 소환 실패!");
+                return;
+            }
 
-        Debug.Log("보스 프리팹 소환 완료: " + bossInstance.name);
+            Debug.Log("보스 프리팹 소환 완료: " + bossInstance.name);
 
-        // 소환된 보스가 제대로 초기화되었는지 확인
-        boss bossComponent = bossInstance.GetComponent<boss>();
-        if (bossComponent == null)
-        {
-            Debug.LogWarning("소환된 보스 프리팹에 boss 스크립트가 없습니다!");
-        }
-        else
-        {
-            Debug.Log("보스 스크립트가 attached 되어 있음!");
-        }
+            // 소환된 보스가 제대로 초기화되었는지 확인
+            boss bossComponent = bossInstance.GetComponent<boss>();
+            if (bossComponent == null)
+            {
+                Debug.LogWarning("소환된 보스 프리팹에 boss 스크립트가 없습니다!");
+            }
+            else
+            {
+                Debug.Log("보스 스크립트가 attached 되어 있음!");
+            }
 
-        // 보스를 활성화 (Start()에서 비활성화될 수 있으니 한 번 더)
-        bossInstance.SetActive(true);
-        Debug.Log("소환 완료!");
+            // 보스를 활성화 (Start()에서 비활성화될 수 있으니 한 번 더)
+            bossInstance.SetActive(true);
+            Debug.Log("소환 완료!");
     }
 }

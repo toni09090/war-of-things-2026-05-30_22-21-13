@@ -76,13 +76,13 @@ public class PlayerController : MonoBehaviour
         
         if (!(isgrounded))
         {
-            rd.AddForce(new Vector2(0, -0.2f));
+            rd.AddForce(new Vector2(0, -0.6f));
             if (mayspeed > rd.linearVelocity.y)
             {
                 rd.linearVelocity = new Vector2(rd.linearVelocity.x, mayspeed);
             }
         }
-        rd.AddForce(new Vector2(0, -10f));
+        rd.AddForce(new Vector2(0, -20f));
         Vector2 myPos = transform.position;
         float posY = transform.position.y;
         if (posY < -20f)
