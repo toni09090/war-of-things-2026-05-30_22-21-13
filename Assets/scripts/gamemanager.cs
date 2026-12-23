@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.SocialPlatforms.Impl; // 씬 관리를 위한 namespace
+using UnityEngine.InputSystem;
 
 public class GameManager : MonoBehaviour
 {
@@ -8,7 +9,9 @@ public class GameManager : MonoBehaviour
     public static GameManager instance; // 싱글톤 패턴 (선택 사항)
 
     public GameObject panel; // 게임오버 패널 연결
+    public GameObject pause; // 일시정지 패널 연결
     public bool isGameOver = false;
+    public bool paused = false;
 
     private void Awake()
     {
@@ -20,6 +23,30 @@ public class GameManager : MonoBehaviour
         if (panel != null)
         {
             panel.SetActive(false); // 게임 시작 시 게임오버 UI 비활성화
+            pause.SetActive(false);
+        }
+    }
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            paused = !paused;
+        }
+        if (paused)
+        {
+            Time.timeScale = 0f; // 게임 일시정지
+            if (pause != null)
+            {
+                pause.SetActive(true); // 일시정지 UI 활성화
+            }
+        }
+        else
+        {
+            Time.timeScale = 1f; // 게임 재개
+            if (pause != null)
+            {
+                pause.SetActive(false); // 일시정지 UI 비활성화
+            }
         }
     }
     public void GameOver()
@@ -36,5 +63,18 @@ public class GameManager : MonoBehaviour
         enemyhealth.ResetScore();
         // 현재 활성화된 씬을 다시 로드
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+    public void QuitGame()
+    {
+        // 게임 종료
+        Application.Quit();
+    }
+    public void ResumeGame()
+    {
+        paused = false;
+        if (pause != null)
+        {
+            pause.SetActive(false); // 일시정지 UI 비활성화
+        }
     }
 }
