@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 
+[RequireComponent(typeof(drops))]
 public class enemyhealth : MonoBehaviour
 {
     public int maxHealth = 30;  // 최대 체력
@@ -9,9 +10,20 @@ public class enemyhealth : MonoBehaviour
     private leftenemy leftenemy; // 추가
     public static int score = 0;
     public TextMeshProUGUI scoreText;
+    private drops DropComponent { get; set; }
+
+    private void Awake()
+    {
+        DropComponent = GetComponent<drops>();
+    }
 
     void Start()
     {
+        GameObject scoreObject = GameObject.Find("score");
+        if (scoreObject != null)
+        {
+            scoreText = scoreObject.GetComponent<TextMeshProUGUI>();
+        }
         currentHealth = maxHealth;  // 시작 시 최대 체력으로 설정
         Debug.Log("적 체력: " + currentHealth + "/" + maxHealth);
 
@@ -70,6 +82,10 @@ public class enemyhealth : MonoBehaviour
             score += 100; // 보스 점수 증가
         }
         Debug.Log("적이 죽었습니다! 현재 점수: " + score);
+        if (DropComponent != null)
+        {
+            DropComponent.drop_item();
+        }
         UpdateScoreText();
         // Destroy 대신 비활성화
         if (spawner != null)

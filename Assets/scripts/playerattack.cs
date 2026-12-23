@@ -34,7 +34,16 @@ public class playerattack : MonoBehaviour
 
         lastAttackTime = Time.time;
         Debug.Log("공격!");
-        Instantiate(slashPrefab, transform.position, transform.rotation);
+        GameObject slashInstance = Instantiate(slashPrefab, transform.position, transform.rotation);
+        DestroySelf slashEffect = slashInstance.GetComponent<DestroySelf>();
+        if (slashEffect != null)
+        {
+            slashEffect.SetAttackRange(attackRange);
+        }
+        else
+        {
+            Debug.LogError("slashPrefab에 DestroySelf 스크립트가 없습니다.", slashInstance);
+        }
 
         // 앞에 있는 적들 찾기
         Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(transform.position, attackRange);

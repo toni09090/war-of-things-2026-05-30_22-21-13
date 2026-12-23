@@ -407,6 +407,7 @@ GameObject:
   - component: {fileID: 8977779717760607565}
   - component: {fileID: -3395650447527233811}
   - component: {fileID: -2416053930950241019}
+  - component: {fileID: 7989693991127256412}
   m_Layer: 0
   m_Name: Hexagon Flat Top
   m_TagString: boss
@@ -509,6 +510,8 @@ MonoBehaviour:
   ph: {fileID: 0}
   player: {fileID: 0}
   damagecooldown: 1
+  wallClimbSpeed: 12
+  wallClimbCooldown: 0.1
 --- !u!50 &4794147944216346222
 Rigidbody2D:
   serializedVersion: 5
@@ -599,3 +602,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ehpSliderController
   ehpSlider: {fileID: 9051743943514405117}
+--- !u!114 &7989693991127256412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7739702017646378948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 720b3e88d2eb1364a8780094c24ac7e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::drops
+  itemPrefab: {fileID: 8809646785768504348, guid: abb86881c7186f849b40c175ea6c6cc5, type: 3}

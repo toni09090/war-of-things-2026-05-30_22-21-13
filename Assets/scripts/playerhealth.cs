@@ -8,10 +8,10 @@ public class playerhealth : MonoBehaviour
     public GameManager gm;
     public int lasthealtime = 0; // 마지막 회복 시간
     public int healinterval = 1; // 회복 간격 (초 단위)
+    public int healamount = 1;
     void Start()
     {
         currentHealth = maxHealth;  // 시작 시 최대 체력으로 설정
-        Debug.Log("플레이어 체력: " + currentHealth + "/" + maxHealth);
         gm = GameManager.instance;
     }
 
@@ -19,7 +19,7 @@ public class playerhealth : MonoBehaviour
     {
         if (currentHealth < maxHealth && Time.time - lasthealtime >= healinterval)
         {
-            Heal(1); // 1초마다 1씩 회복
+            Heal(healamount); // 1초마다 healamount씩 회복
             lasthealtime = (int)Time.time; // 마지막 회복 시간 갱신
         }
     }
@@ -28,7 +28,6 @@ public class playerhealth : MonoBehaviour
     public void TakeDamage(int damage)
     {
         currentHealth -= damage;
-        Debug.Log("데미지! 현재 체력: " + currentHealth);
 
         // 체력이 0 이하면 죽음
         if (currentHealth <= 0)
@@ -46,7 +45,6 @@ public class playerhealth : MonoBehaviour
         {
             currentHealth = maxHealth;
         }
-        Debug.Log("회복! 현재 체력: " + currentHealth);
     }
 
     // 플레이어가 죽는 함수
