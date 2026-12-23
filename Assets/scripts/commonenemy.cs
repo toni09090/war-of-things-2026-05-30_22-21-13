@@ -9,8 +9,8 @@ public class commonenemy : MonoBehaviour
     private playerhealth ph;
     public float acceleration = 10f;
     public float maxSpeed = 7f;
-    public int damagecooldown = 1; // 데미지 쿨다운 시간 (초 단위)
-    private int lastdamagetime = 0; // 마지막 데미지 시간
+    public float damagecooldown = 0.3f; // 데미지 쿨다운 시간 (초 단위)
+    private float lastdamagetime = 0f; // 마지막 데미지 시간
     void Start()
     {
         rd = GetComponent<Rigidbody2D>();
@@ -47,7 +47,7 @@ public class commonenemy : MonoBehaviour
         if (Time.time - lastdamagetime >= damagecooldown && Vector2.Distance(transform.position, playerTransform.position) < 1.5f)
         {
             ph.TakeDamage(10);
-            lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
+            lastdamagetime = Time.time; // 마지막 데미지 시간 갱신
         }
         if (transform.position.y < -100f)
         {
@@ -67,7 +67,7 @@ public class commonenemy : MonoBehaviour
             {
                 Debug.Log("직접 피격!");
                 ph.TakeDamage(15);
-                lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
+                lastdamagetime = Time.time; // 마지막 데미지 시간 갱신
             }
         }
 
