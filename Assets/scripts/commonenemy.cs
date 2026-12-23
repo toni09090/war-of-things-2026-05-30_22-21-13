@@ -63,9 +63,12 @@ public class commonenemy : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Player"))
         {
-            Debug.Log("직접 피격!");
-            ph.TakeDamage(15);
-            lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
+            if (Time.time - lastdamagetime >= damagecooldown && Vector2.Distance(transform.position, playerTransform.position) < 1.5f)
+            {
+                Debug.Log("직접 피격!");
+                ph.TakeDamage(15);
+                lastdamagetime = (int)Time.time; // 마지막 데미지 시간 갱신
+            }
         }
 
         else if (collision.gameObject.CompareTag("enemy"))
