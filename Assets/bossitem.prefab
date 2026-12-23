@@ -108,4 +108,4 @@ MonoBehaviour:
   pa: {fileID: 0}
   player: {fileID: 0}
   es: {fileID: 0}
-  pickupDistance: 1.5
+  pickupDistance: 2.2

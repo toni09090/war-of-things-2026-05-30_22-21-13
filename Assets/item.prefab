@@ -26,9 +26,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2671609925413351311}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.013665353, y: 0.018433405, z: -0.99971706, w: -0.0062731286}
+  m_LocalRotation: {x: -0.013660974, y: 0.01843329, z: -0.9997171, w: -0.00627064}
   m_LocalPosition: {x: -12.140015, y: 3.1900024, z: 0}
-  m_LocalScale: {x: 0.4947002, y: 0.45260012, z: 1}
+  m_LocalScale: {x: 1.2770686, y: 1.1749499, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -82,8 +82,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 75f5f34dc1b5347e0b8351032682f224, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: 715bb836997614776970cd3ce55b91e3, type: 3}
+  m_Color: {r: 0.9169811, g: 0.16436444, b: 0.16436444, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -108,3 +108,4 @@ MonoBehaviour:
   pa: {fileID: 0}
   player: {fileID: 0}
   es: {fileID: 0}
+  pickupDistance: 2.2
