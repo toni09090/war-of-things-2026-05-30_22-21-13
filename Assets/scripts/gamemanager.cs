@@ -30,6 +30,7 @@ public class GameManager : MonoBehaviour
         if (pause == null)
             pause = CreateFallbackPausePanel();
 
+        CreateQuitButton(pause);
         pause.SetActive(false);
     }
     private void Update()
@@ -132,6 +133,25 @@ public class GameManager : MonoBehaviour
         CreatePauseText(buttonObject.transform, "ResumeLabel", "Resume", 28, Vector2.zero, new Vector2(240f, 70f), font);
 
         return panelObject;
+    }
+
+    private void CreateQuitButton(GameObject pausePanel)
+    {
+        if (pausePanel.transform.Find("QuitButton") != null)
+            return;
+
+        GameObject buttonObject = new GameObject("QuitButton", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
+        buttonObject.transform.SetParent(pausePanel.transform, false);
+        RectTransform buttonRect = buttonObject.GetComponent<RectTransform>();
+        buttonRect.anchorMin = new Vector2(0.5f, 0.5f);
+        buttonRect.anchorMax = new Vector2(0.5f, 0.5f);
+        buttonRect.sizeDelta = new Vector2(240f, 70f);
+        buttonRect.anchoredPosition = new Vector2(0f, -115f);
+        buttonObject.GetComponent<Image>().color = new Color(0.25f, 0.25f, 0.25f, 1f);
+        buttonObject.GetComponent<Button>().onClick.AddListener(QuitGame);
+
+        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        CreatePauseText(buttonObject.transform, "QuitLabel", "Quit", 28, Vector2.zero, new Vector2(240f, 70f), font);
     }
 
     private static void CreatePauseText(Transform parent, string objectName, string value, int fontSize, Vector2 position, Vector2 size, Font font)
