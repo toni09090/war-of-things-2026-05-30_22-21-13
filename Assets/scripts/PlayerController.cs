@@ -17,10 +17,10 @@ public class PlayerController : MonoBehaviour
         rd = GetComponent<Rigidbody2D>();
         rd.gravityScale = 1f;
         rd.constraints = RigidbodyConstraints2D.FreezeRotation;
-        acceleration = 1f;
+        acceleration = 3f;
         maxspeed = 10.0f;
         mayspeed = -30.0f;
-        jumpforce = 40f;
+        jumpforce = 20f;
         timer = 0f;
         isgrounded = false;
         ph = GetComponent<playerhealth>();  // ← 추가!
@@ -29,7 +29,7 @@ public class PlayerController : MonoBehaviour
     }
 
     // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
         float xspeed = rd.linearVelocity.x;
         if (Keyboard.current.dKey.isPressed)
@@ -82,7 +82,7 @@ public class PlayerController : MonoBehaviour
                 rd.linearVelocity = new Vector2(rd.linearVelocity.x, mayspeed);
             }
         }
-        rd.AddForce(new Vector2(0, -20f));
+        rd.AddForce(new Vector2(0, -30f));
         Vector2 myPos = transform.position;
         float posY = transform.position.y;
         if (posY < -20f)
@@ -94,33 +94,24 @@ public class PlayerController : MonoBehaviour
     }
     void OnCollisionStay2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("enemy"))
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("enemy") || collision.gameObject.CompareTag("cilling") || collision.gameObject.CompareTag("wall"))
         {
             isgrounded = true;
         }
-        if (collision.gameObject.CompareTag("cilling"))
-        {
-            timer += Time.deltaTime;
-        }
+        
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("enemy"))
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("enemy") || collision.gameObject.CompareTag("cilling") || collision.gameObject.CompareTag("wall"))
         {
             isgrounded = true;
-        }
-        else if (collision.gameObject.CompareTag("cilling"))
-        {
-            rd.transform.position = new Vector2(rd.transform.position.x, rd.transform.position.y - 0.1f);
-            rd.linearVelocity = new Vector2(rd.linearVelocity.x, 0);
-            timer = 0f;
         }
     }
 
     void OnCollisionExit2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("cilling"))
+        if (collision.gameObject.CompareTag("Ground") || collision.gameObject.CompareTag("cilling") || collision.gameObject.CompareTag("wall") || collision.gameObject.CompareTag("enemy"))
         {
             isgrounded = false;
             timer = 0f;
