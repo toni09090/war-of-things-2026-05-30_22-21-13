@@ -88,7 +88,7 @@ public class GameManager : MonoBehaviour
     private GameObject CreateFallbackPausePanel()
     {
         Canvas screenCanvas = null;
-        foreach (Canvas candidate in FindObjectsOfType<Canvas>())
+        foreach (Canvas candidate in FindObjectsByType<Canvas>())
         {
             if (candidate.renderMode == RenderMode.ScreenSpaceOverlay)
             {
