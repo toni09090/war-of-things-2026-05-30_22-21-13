@@ -17,7 +17,7 @@ public class playerattack : MonoBehaviour
     void Update()
     {
         // Space 키로 공격
-        if (Keyboard.current.zKey.wasPressedThisFrame)
+        if (Keyboard.current.fKey.wasPressedThisFrame)
         {
             Attack();
         }

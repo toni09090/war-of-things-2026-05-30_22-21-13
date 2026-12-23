@@ -36,7 +36,7 @@ public class leftenemy : MonoBehaviour
         }
         else if (es != null && enemyText != null && es.bossgage >= 10)
         {
-            enemyText.text = "press 'O' to spawn boss";
+            enemyText.text = "press 'O' to \n spawn boss";
         }
     }
 }
