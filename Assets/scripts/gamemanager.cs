@@ -21,10 +21,10 @@ public class GameManager : MonoBehaviour
     private void Start()
     {
         if (panel != null)
-        {
-            panel.SetActive(false); // 게임 시작 시 게임오버 UI 비활성화
+            panel.SetActive(false);
+
+        if (pause != null)
             pause.SetActive(false);
-        }
     }
     private void Update()
     {
